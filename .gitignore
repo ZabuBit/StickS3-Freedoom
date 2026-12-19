@@ -1,0 +1,7 @@
+build/
+libs/
+*.wad
+*.zip
+*.elf
+*.map
+__pycache__/

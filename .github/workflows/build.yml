@@ -1,0 +1,49 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core and pinned M5 libraries
+        run: |
+          set -euo pipefail
+          index=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls "$index"
+          arduino-cli core install esp32:esp32@3.3.12 --additional-urls "$index"
+          mkdir -p libs
+          curl -fsSL --retry 3 https://codeload.github.com/m5stack/M5Unified/zip/fb20bf98cf73416bf15e004cd4b2237972900f7d -o unified.zip
+          curl -fsSL --retry 3 https://codeload.github.com/m5stack/M5GFX/zip/504242a08f9f0518455596316cd83e92c66aeb10 -o gfx.zip
+          unzip -q unified.zip -d libs
+          unzip -q gfx.zip -d libs
+      - name: Compile for StickS3
+        run: |
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=8M,PartitionScheme=default_8MB,USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi --libraries "$PWD/libs" --build-path "$PWD/build" StickS3Doom
+      - name: Pack and verify episode one
+        run: |
+          curl -fsSL --retry 3 https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip -o game.zip
+          unzip -p game.zip '*/freedoom1.wad' > freedoom1.wad
+          python3 pack.py freedoom1.wad build/StickS3Doom.ino.merged.bin
+          sha256sum StickS3-Freedoom.bin > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StickS3-Freedoom
+          path: |
+            StickS3-Freedoom.bin
+            SHA256SUMS
+            README.md
+            LICENSE
+            *.txt
+            StickS3Doom/
+            pack.py
