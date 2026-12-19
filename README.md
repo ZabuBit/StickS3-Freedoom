@@ -1,12 +1,14 @@
-# StickS3 Freedoom · M5StickS3 / M5 Stick S3
+# StickS3 Freedoom
 
-[![Freedoom на M5Stack StickS3](demo.gif)](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
+Play all nine maps of **Freedoom: Phase 1, Episode 1** on the M5Stack StickS3. Tilt to turn, hold B to walk and press A to fire. The game fits in 8 MB of flash and runs without a microSD card or an external controller.
 
-[Полное видео с устройства · MP4 · 1:31](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
+[Quick start](#quick-start) · [Download firmware](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom.bin) · [Controls](#controls) · [E1M1 route](E1M1.png) · [Builds](https://github.com/ZabuBit/StickS3-Freedoom/actions/workflows/build.yml)
 
-[Скачать прошивку](https://github.com/ZabuBit/StickS3-Freedoom/releases/latest/download/StickS3-Freedoom.bin) · [Сборка](https://github.com/ZabuBit/StickS3-Freedoom/actions/workflows/build.yml) · [Карта E1M1](E1M1.png)
+[![Freedoom running on a real M5StickS3](demo.gif)](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
 
-[Damir’s portfolio](https://github.com/ZabuBit) · [Watch the full demo](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
+[Watch the full demo (MP4, 1:31)](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4) · [Damir’s portfolio](https://github.com/ZabuBit)
+
+**Beta 0.2.0** fixes the RGB565 color order and adds a four-tap menu shortcut. The first map loads and renders on hardware. A full playthrough of E1M1–E1M9 is still unverified. Sound and saved games are unavailable. Restarting the device resets progress.
 
 ## Quick start
 
@@ -26,59 +28,49 @@
 
 5. Hold the screen in landscape at a comfortable angle and tap A to start. Tilt to turn, hold B to walk, tap B to use a switch or door, and press A to fire. Four quick B taps open the menu. In the menu, hold B and press A to recenter.
 
-This beta has no sound or saves. The first map was tested on hardware. A full playthrough is still unverified. For a source build see [the build workflow](.github/workflows/build.yml) and [the packer](pack.py).
+## Controls
 
-## О проекте
-По нашим данным, это первый автономный порт Freedoom для M5Stack StickS3 со всеми девятью картами первого эпизода. Все карты помещаются во встроенной памяти. Если вы знаете более ранний проект с такой же функциональностью, пришлите ссылку в Issues.
+Hold the StickS3 in landscape orientation with the screen facing you. The startup bars should appear red, green and blue from left to right.
 
-Играйте без microSD и внешнего контроллера. Поворачивайте устройство для прицеливания, удерживайте B для ходьбы и нажимайте A для стрельбы.
+| Action | Input |
+| --- | --- |
+| Start | Press and release A |
+| Turn | Tilt left or right |
+| Walk forward | Hold B for at least 180 ms. Release to stop. |
+| Fire | Press A, including while walking |
+| Open a door or activate a switch | Face it and tap B once |
+| Open the main menu | Tap B four times. Keep each press under 180 ms and gaps at or below 330 ms. |
+| Navigate the menu | Tilt to select, press A to confirm or B to go back |
+| Recenter the tilt controls | In the menu, hold B, press A and release both buttons |
 
-**Бета 0.2.0** · Исправлен порядок байтов RGB565. Четыре коротких нажатия B открывают меню. На устройстве проверены запуск первой карты и отрисовка кадров. Прохождение всех карт пока не проверено.
-Экспериментальный порт для ESP32-S3-PICO-1, 8 МБ flash и 8 МБ OPI PSRAM.
-Включает эпизод 1 Freedoom 0.13.0, карты E1M1–E1M9. Звук и сохранения не поддерживаются.
-Карта microSD не требуется. Содержимого коммерческой игры Doom в образе нет.
+A single B tap takes effect after a short delay while the game checks for the menu shortcut.
 
-## Установка
+## How to finish E1M1
 
-Сохраните резервную копию устройства. Запись полного образа заменяет таблицу разделов,
-прежнее приложение и данные во встроенной памяти. Адрес записи 0x0.
-Пример для esptool 5 с подстановкой своего порта вместо COM27
+[Open the first map with the route marked in cyan](E1M1.png). From **START**, cross the trench and follow the arrows. Face each door at **1** and **2** and tap B. Go through the **EXIT** door at **3**, then tap B at the switch marked **4** to finish. You can skip the blue key.
 
-    esptool --chip esp32s3 --port COM27 --no-stub --after watchdog-reset write-flash -z 0x0 StickS3-Freedoom.bin
+## Build from source
 
-## Управление
+Install Python 3, Arduino CLI, the `esp32:esp32` core 3.3.12, M5Unified 0.3.1 and M5GFX 0.3.1. See the [build workflow](.github/workflows/build.yml) for the exact dependencies.
 
-Держите устройство горизонтально, экраном к себе под небольшим углом. Нажмите и отпустите A для старта.
-Наклон в стороны поворачивает игрока. Удерживайте B для движения вперёд, отпустите для остановки.
-A стреляет, в том числе во время движения. Короткое нажатие B открывает дверь или активирует переключатель.
-Четыре быстрых нажатия B открывают главное меню. Нажимайте короче 180 мс с паузами до 330 мс.
-Одиночное действие срабатывает после паузы, чтобы при вызове меню не открывалась дверь.
-В меню выбирайте пункт наклоном, подтверждайте кнопкой A, возвращайтесь кнопкой B.
-Для калибровки в меню зажмите B и, удерживая её, нажмите A. Отпустите обе кнопки.
-На начальном экране цветные полоски идут слева направо в порядке красный, зелёный, синий.
-При перезагрузке игра начинается заново.
+Extract `freedoom1.wad` from [Freedoom 0.13.0](https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip) into the repository root, alongside [pack.py](pack.py). Run these commands from that directory.
 
-## Сборка
+```sh
+arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=8M,PartitionScheme=default_8MB,USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi --build-path build StickS3Doom
+python pack.py freedoom1.wad build/StickS3Doom.ino.merged.bin
+```
 
-Исходный движок взят из https://github.com/vs4vijay/M5Doom/tree/fc601639494e089702a1ada082eb51aaafc03722
-на основе doomgeneric. Изменения для StickS3 от 19 декабря 2026 года включают
-вывод 240×135, кнопки, акселерометр, выделение PSRAM, распаковку из flash,
-запуск первого уровня и отключение демонстраций. Код движка и порта распространяется под GPL v2.
-Сохраняйте исходники, лицензии и уведомления об авторстве вместе с бинарным файлом.
+Flash **StickS3-Freedoom.bin** using the [quick start](#quick-start). The intermediate `merged.bin` lacks game data. The packer checks the WAD checksum, keeps Episode 1, strips audio, demos and unused graphics, then compresses resources individually and verifies decompression.
 
-Установите Arduino CLI, ядро esp32:esp32 3.3.12 и библиотеки M5Unified 0.3.1, M5GFX 0.3.1.
-Распакуйте freedoom1.wad из https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip в текущую папку.
-Выполните из каталога с pack.py
+## About the port
 
-    arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=8M,PartitionScheme=default_8MB,USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi --build-path build StickS3Doom
-    python pack.py freedoom1.wad build/StickS3Doom.ino.merged.bin
+To our knowledge, this is the first standalone Freedoom port for the M5Stack StickS3 with all nine maps of Episode 1. If you know of an earlier port, please [share a link](https://github.com/ZabuBit/StickS3-Freedoom/issues).
 
-Используйте итоговый StickS3-Freedoom.bin. Промежуточный merged.bin не содержит игровых данных.
-Скрипт проверяет контрольную сумму исходного WAD, оставляет первый эпизод, удаляет аудио,
-демонстрации и часть неиспользуемой графики, сжимает ресурсы по отдельности и сверяет распаковку.
-Freedoom распространяется по условиям Freedoom-LICENSE.txt. Авторы перечислены в Freedoom-CREDITS.txt.
+The port builds on [M5Doom](https://github.com/vs4vijay/M5Doom/tree/fc601639494e089702a1ada082eb51aaafc03722) and doomgeneric. The StickS3 version scales the 320 × 200 view to 240 × 135, uses the accelerometer and two buttons for input, allocates memory in PSRAM and decompresses resources from flash on demand. It skips the demo loop and starts on E1M1.
 
+## Credits and licenses
 
+The engine and port are distributed under [GPL v2](LICENSE). Include the corresponding source, licenses and attribution notices when redistributing the firmware.
 
-
-
+- [Freedoom license](Freedoom-LICENSE.txt) and [contributors](Freedoom-CREDITS.txt)
+- [M5Unified license](M5Unified-LICENSE.txt) and [M5GFX license](M5GFX-LICENSE.txt)
