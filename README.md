@@ -1,4 +1,8 @@
-# StickS3 Freedoom
+# StickS3 Freedoom · M5StickS3 / M5 Stick S3
+
+[![Freedoom на M5Stack StickS3](demo.gif)](https://github.com/morozovadarya2008-byte/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
+
+[Полное видео с устройства · MP4 · 1:31](https://github.com/morozovadarya2008-byte/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
 
 [Скачать прошивку](https://github.com/morozovadarya2008-byte/StickS3-Freedoom/releases/latest/download/StickS3-Freedoom.bin) · [Сборка](https://github.com/morozovadarya2008-byte/StickS3-Freedoom/actions/workflows/build.yml) · [Карта E1M1](E1M1.png)
 
@@ -50,6 +54,7 @@ A стреляет, в том числе во время движения. Ко�
 Скрипт проверяет контрольную сумму исходного WAD, оставляет первый эпизод, удаляет аудио,
 демонстрации и часть неиспользуемой графики, сжимает ресурсы по отдельности и сверяет распаковку.
 Freedoom распространяется по условиям Freedoom-LICENSE.txt. Авторы перечислены в Freedoom-CREDITS.txt.
+
 
 
 
