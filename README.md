@@ -1,11 +1,34 @@
 # StickS3 Freedoom · M5StickS3 / M5 Stick S3
 
-[![Freedoom на M5Stack StickS3](demo.gif)](https://github.com/morozovadarya2008-byte/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
+[![Freedoom на M5Stack StickS3](demo.gif)](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
 
-[Полное видео с устройства · MP4 · 1:31](https://github.com/morozovadarya2008-byte/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
+[Полное видео с устройства · MP4 · 1:31](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
 
-[Скачать прошивку](https://github.com/morozovadarya2008-byte/StickS3-Freedoom/releases/latest/download/StickS3-Freedoom.bin) · [Сборка](https://github.com/morozovadarya2008-byte/StickS3-Freedoom/actions/workflows/build.yml) · [Карта E1M1](E1M1.png)
+[Скачать прошивку](https://github.com/ZabuBit/StickS3-Freedoom/releases/latest/download/StickS3-Freedoom.bin) · [Сборка](https://github.com/ZabuBit/StickS3-Freedoom/actions/workflows/build.yml) · [Карта E1M1](E1M1.png)
 
+[Damir’s portfolio](https://github.com/ZabuBit) · [Watch the full demo](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
+
+## Quick start
+
+1. Check your board. This build targets the M5Stack StickS3 K150 with 8 MB flash and 8 MB OPI PSRAM. It includes all nine Episode 1 maps from Freedoom: Phase 1. No microSD or extra WAD is needed.
+2. Connect it with a USB data cable. Close any serial monitor. Install Python 3 and run `python -m pip install "esptool>=5,<6"`. Run `python -m serial.tools.list_ports -v` and identify the StickS3 port. Replace COM27 below with that port.
+3. Download [StickS3-Freedoom.bin](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom.bin). Check it against [SHA256SUMS](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/SHA256SUMS). The full image replaces the existing application, partitions and flash data. Back up your board first. From the download directory run
+
+    ```sh
+    python -m esptool --chip esp32s3 --port COM27 --no-stub read-flash 0 0x800000 stick-backup.bin
+    ```
+
+4. Once the backup finishes, flash the full image at address 0. Leave USB connected until verification and reset finish.
+
+    ```sh
+    python -m esptool --chip esp32s3 --port COM27 --no-stub --after watchdog-reset write-flash -z 0x0 StickS3-Freedoom.bin
+    ```
+
+5. Hold the screen in landscape at a comfortable angle and tap A to start. Tilt to turn, hold B to walk, tap B to use a switch or door, and press A to fire. Four quick B taps open the menu. In the menu, hold B and press A to recenter.
+
+This beta has no sound or saves. The first map was tested on hardware. A full playthrough is still unverified. For a source build see [the build workflow](.github/workflows/build.yml) and [the packer](pack.py).
+
+## О проекте
 По нашим данным, это первый автономный порт Freedoom для M5Stack StickS3 со всеми девятью картами первого эпизода. Все карты помещаются во встроенной памяти. Если вы знаете более ранний проект с такой же функциональностью, пришлите ссылку в Issues.
 
 Играйте без microSD и внешнего контроллера. Поворачивайте устройство для прицеливания, удерживайте B для ходьбы и нажимайте A для стрельбы.
@@ -54,6 +77,7 @@ A стреляет, в том числе во время движения. Ко�
 Скрипт проверяет контрольную сумму исходного WAD, оставляет первый эпизод, удаляет аудио,
 демонстрации и часть неиспользуемой графики, сжимает ресурсы по отдельности и сверяет распаковку.
 Freedoom распространяется по условиям Freedoom-LICENSE.txt. Авторы перечислены в Freedoom-CREDITS.txt.
+
 
 
 
