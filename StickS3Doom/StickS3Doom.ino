@@ -1,4 +1,5 @@
 #include <M5Unified.h>
+#include "Launch.h"
 #include "BGesture.h"
 #include "src/doomgeneric.h"
 #include "src/doomkeys.h"
@@ -36,14 +37,22 @@ void DG_SetWindowTitle(const char*){}
 void DG_SleepMs(uint32_t t){delay(t?t:1);}
 uint32_t DG_GetTicksMs(){return millis();}
 void DG_DrawFrame(){
- for(int y=0;y<135;y++){
-  const auto line=DG_ScreenBuffer+((2*y+1)*200/270)*320;
-  for(int x=0;x<240;x++){
-   uint32_t c=line[(2*x+1)*2/3];
-   frame[y*240+x]=((c>>8)&0xf800)|((c>>5)&0x7e0)|((c>>3)&31);
+ // Fit the entire 320 x 200 framebuffer in portrait, including the HUD.
+ const int w=tall()?135:240,h=tall()?84:135;
+ static uint16_t srcX[240];
+ static int lastWidth=0;
+ if(w!=lastWidth){
+  for(int x=0;x<w;x++)srcX[x]=(2*x+1)*320/(2*w);
+  lastWidth=w;
+ }
+ for(int y=0;y<h;y++){
+  const auto line=DG_ScreenBuffer+((2*y+1)*200/(2*h))*320;
+  for(int x=0;x<w;x++){
+   uint32_t c=line[srcX[x]];
+   frame[y*w+x]=((c>>8)&0xf800)|((c>>5)&0x7e0)|((c>>3)&31);
   }
  }
- M5.Display.pushImage(0,0,240,135,frame);
+ M5.Display.pushImage(0,tall()?78:0,w,h,frame);
  ++frames;
  delay(1);
 }
@@ -92,6 +101,13 @@ static void pollControls(){
  float x=0,y=0,z=0;
  bool motion=calibrated && M5.Imu.getAccel(&x,&y,&z);
  float lr=motion?y-neutralY:0, fb=motion?x-x0:0;
+ // Rotate the calibrated steering and menu axes with the display.
+ const float horizontal=lr,vertical=fb;
+ switch(angle){
+  case 1:lr=vertical;fb=-horizontal;break;
+  case 2:lr=-horizontal;fb=-vertical;break;
+  case 3:lr=-vertical;fb=horizontal;break;
+ }
  bool play=!menu&&!openMenu;
  keyState(KEY_LEFTARROW,play && lr<-.16f);
  keyState(KEY_RIGHTARROW,play && lr>.16f);
@@ -114,7 +130,7 @@ static void pollControls(){
   }
  }else lastDir=0;
  if(!M5.BtnA.isPressed()&&!M5.BtnB.isPressed())chord=false;
- if(Serial.read()=='?')Serial.printf("StickS3 v2 frames=%lu imu=%d menu=%d walk=%d rgb565=%d psram=%lu\n",(unsigned long)frames,calibrated,menu,held[KEY_UPARROW],M5.Display.getSwapBytes(),(unsigned long)ESP.getFreePsram());
+ if(Serial.read()=='?')Serial.printf("StickS3 v0.3.0 frames=%lu imu=%d menu=%d walk=%d rgb565=%d psram=%lu\n",(unsigned long)frames,calibrated,menu,held[KEY_UPARROW],M5.Display.getSwapBytes(),(unsigned long)ESP.getFreePsram());
 }
 extern "C" int alloc_visplanes();
 extern "C" int alloc_openings();
@@ -123,27 +139,15 @@ extern "C" int alloc_viewangletox();
 void setup(){
  auto cfg=M5.config();
  cfg.internal_imu=true;
- cfg.internal_spk=false;
+ cfg.internal_spk=true;
  cfg.internal_mic=false;
  M5.begin(cfg);
  Serial.begin(115200);
  M5.Display.setRotation(1);
  M5.Display.setSwapBytes(true); // framebuffer contains native RGB565
  M5.Display.setBrightness(148);
- M5.Display.fillScreen(0x0842);
- M5.Display.setTextColor(0xFE49);
- M5.Display.setTextSize(3);
- M5.Display.setCursor(9,8);
- M5.Display.print("FREEDOOM");
- M5.Display.setTextSize(1);
- M5.Display.setTextColor(0xFFFF);
- M5.Display.setCursor(10,43);
- M5.Display.print("TILT   TURN      HOLD B   WALK");
- M5.Display.setCursor(10,58);M5.Display.print("A      FIRE      TAP B    USE");
- M5.Display.setCursor(10,73);M5.Display.print("4x B   MENU      MENU A+B  CENTER");
- M5.Display.setCursor(10,102);M5.Display.setTextSize(2);M5.Display.print("A  START");
- const uint16_t bars[]={0xf800,0x07e0,0x001f};
- for(int i=0;i<3;i++)M5.Display.fillRect(155+24*i,103,22,13,bars[i]);
+ loadPins();loadOrientation();
+ home();
  frame=(uint16_t*)ps_malloc(240*135*2);
  if(!frame || !alloc_visplanes() || !alloc_openings() || !alloc_ticdata() || !alloc_viewangletox())stick_error("PSRAM unavailable");
 }
@@ -151,9 +155,19 @@ void loop(){
  if(!started){
   M5.update();
   int cmd=Serial.read();
-  if(cmd=='?')Serial.printf("Freedoom ready imu=%d psram=%lu\n",M5.Imu.isEnabled(),(unsigned long)ESP.getFreePsram());
+  if(cmd=='?')Serial.printf("Freedoom ready v0.3.0 angle=%d DO=%u CLK=%u DI=%u CS=%u volume=%u imu=%d psram=%lu\n",angle*90,pins.miso,pins.sck,pins.mosi,pins.cs,volumePct,M5.Imu.isEnabled(),(unsigned long)ESP.getFreePsram());
+  if(M5.BtnB.wasHold()){settingsMenu();return;}
+  if(M5.BtnB.wasClicked()){setupCard();return;}
   if(!M5.BtnA.wasClicked() && cmd!='s'){delay(10);return;}
-  started=true;center();
+  prepareGame();started=true;center();
+  if(tall()){
+   M5.Display.fillScreen(0x0863);
+   middle(16,"FREEDOOM",2,0x7fef);
+   middle(48,expanded?"SD  /  36 MAPS":"FLASH  /  9 MAPS");
+   middle(177,"TILT  Turn");
+   middle(196,"B Walk    A Fire");
+   middle(215,"B Use  /  4x B Menu");
+  }
   edges=xQueueCreate(32,sizeof(EdgeB));
   if(!edges || xTaskCreatePinnedToCore(readB,"buttonB",3072,nullptr,2,nullptr,1)!=pdPASS)stick_error("B input failed");
   static char args[][20]={"stick","-iwad","doom1.wad","-warp","1","1","-skill","2","-nosound","-mb","5"};
@@ -162,7 +176,7 @@ void loop(){
   doomgeneric_Create(11,argv);
   xQueueReset(edges);
  }
+ fillMusic();
  pollControls();
  doomgeneric_Tick();
 }
-

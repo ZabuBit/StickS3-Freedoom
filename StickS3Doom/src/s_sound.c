@@ -237,7 +237,8 @@ void S_Start(void)
         }
     }        
 
-    S_ChangeMusic(mnum, true);
+    extern void stick_music(int,int);
+    stick_music(gameepisode,gamemap);
 }        
 
 void S_StopSound(mobj_t *origin)
@@ -390,7 +391,9 @@ static int S_AdjustSoundParams(mobj_t *listener, mobj_t *source,
 
 void S_StartSound(void *origin_p, int sfx_id)
 {
-    return; // StickS3 build has no audio resources.
+    extern void stick_fx(const char*);
+    if(sfx_id>0 && sfx_id<NUMSFX)stick_fx(S_sfx[sfx_id].name);
+    return;
     sfxinfo_t *sfx;
     mobj_t *origin;
     int rc;
@@ -577,7 +580,8 @@ void S_SetMusicVolume(int volume)
                 volume);
     }    
 
-    I_SetMusicVolume(volume);
+    extern void stick_volume(int,int);
+    stick_volume(1,volume);
 }
 
 void S_SetSfxVolume(int volume)
@@ -587,6 +591,8 @@ void S_SetSfxVolume(int volume)
         I_Error("Attempt to set sfx volume at %d", volume);
     }
 
+    extern void stick_volume(int,int);
+    stick_volume(0,volume);
     snd_SfxVolume = volume;
 }
 
@@ -669,5 +675,3 @@ void S_StopMusic(void)
         mus_playing = NULL;
     }
 }
-
-

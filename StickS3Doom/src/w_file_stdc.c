@@ -42,6 +42,9 @@ static wad_file_t *open_flash(char *path){
 }
 static void close_flash(wad_file_t *f){}
 static size_t read_flash(wad_file_t *f,unsigned pos,void *dst,size_t len){
+    extern size_t stick_sd_read(unsigned,void*,size_t);
+    size_t sd=stick_sd_read(pos,dst,len);
+    if(sd!=SIZE_MAX)return sd;
     unsigned off=pos&0x3fffffff;
     if(off>f->length)return 0;
     if(pos&0x40000000){

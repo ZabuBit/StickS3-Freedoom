@@ -34,7 +34,7 @@ jobs:
         run: |
           curl -fsSL --retry 3 https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip -o game.zip
           unzip -p game.zip '*/freedoom1.wad' > freedoom1.wad
-          python3 pack.py freedoom1.wad build/StickS3Doom.ino.merged.bin
+          python3 pack.py freedoom1.wad - build/StickS3Doom.ino.merged.bin
           sha256sum StickS3-Freedoom.bin > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
@@ -46,4 +46,5 @@ jobs:
             LICENSE
             *.txt
             StickS3Doom/
-            pack.py
+            *.py
+            internal.dat
