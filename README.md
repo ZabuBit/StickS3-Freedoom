@@ -2,19 +2,19 @@
 
 Play all nine maps of **Freedoom: Phase 1, Episode 1** on the M5Stack StickS3. Tilt to turn, hold B to walk and press A to fire. The game fits in 8 MB of flash and runs without a microSD card or an external controller.
 
-[Quick start](#quick-start) · [Download firmware](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom.bin) · [Controls](#controls) · [E1M1 route](E1M1.png) · [Builds](https://github.com/ZabuBit/StickS3-Freedoom/actions/workflows/build.yml)
+[Install in browser](https://zabubit.github.io/StickS3-Freedoom/) · [microSD pack](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.3.0/StickS3-Freedoom-v0.3.0-microSD.zip) · [Quick start](#quick-start) · [Download firmware](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.3.0/StickS3-Freedoom.bin) · [Controls](#controls) · [E1M1 route](E1M1.png) · [Builds](https://github.com/ZabuBit/StickS3-Freedoom/actions/workflows/build.yml)
 
 [![Freedoom running on a real M5StickS3](demo.gif)](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4)
 
 [Watch the full demo (MP4, 1:31)](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom-demo.mp4) · [Damir’s portfolio](https://github.com/ZabuBit)
 
-**Beta 0.2.0** fixes the RGB565 color order and adds a four-tap menu shortcut. The first map loads and renders on hardware. A full playthrough of E1M1–E1M9 is still unverified. Sound and saved games are unavailable. Restarting the device resets progress.
+**v0.3.0 Beta** adds 19 sound effects, adjustable volume, four manual display orientations and optional microSD support for 36 maps with music. The video shows the original v0.2.0 build. A full playthrough is unverified. Game saves are unavailable.
 
 ## Quick start
 
 1. Check your board. This build targets the M5Stack StickS3 K150 with 8 MB flash and 8 MB OPI PSRAM. It includes all nine Episode 1 maps from Freedoom: Phase 1. No microSD or extra WAD is needed.
 2. Connect it with a USB data cable. Close any serial monitor. Install Python 3 and run `python -m pip install "esptool>=5,<6"`. Run `python -m serial.tools.list_ports -v` and identify the StickS3 port. Replace COM27 below with that port.
-3. Download [StickS3-Freedoom.bin](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/StickS3-Freedoom.bin). Check it against [SHA256SUMS](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.2.0/SHA256SUMS). The full image replaces the existing application, partitions and flash data. Back up your board first. From the download directory run
+3. Download [StickS3-Freedoom.bin](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.3.0/StickS3-Freedoom.bin). Check it against [SHA256SUMS](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.3.0/SHA256SUMS). The full image replaces the existing application, partitions and flash data. Back up your board first. From the download directory run
 
     ```sh
     python -m esptool --chip esp32s3 --port COM27 --no-stub read-flash 0 0x800000 stick-backup.bin
@@ -28,9 +28,16 @@ Play all nine maps of **Freedoom: Phase 1, Episode 1** on the M5Stack StickS3. T
 
 5. Hold the screen in landscape at a comfortable angle and tap A to start. Tilt to turn, hold B to walk, tap B to use a switch or door, and press A to fire. Four quick B taps open the menu. In the menu, hold B and press A to recenter.
 
+## Optional microSD
+
+1. Download the [v0.3.0 card pack](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.3.0/StickS3-Freedoom-v0.3.0-microSD.zip) and extract the FREEDOOM folder to the root of a FAT32 card. Check for /FREEDOOM/EXTRA.DAT and 36 PCM tracks.
+2. With power off, connect a 3.3 V logic SPI module. Use G8 for DO/MISO, G1 for CLK, G2 for DI/MOSI and G7 for CS. Connect ground and power according to the module specifications.
+3. For different pins, tap B at startup, join StickS3-Setup using the displayed password and open http://192.168.4.1 on your phone. Choose four distinct GPIOs and save. Settings persist across reboots.
+4. Tap A to start. With the correct pack the display shows SD / 36 MAPS. Open the game menu and select New Game to choose an episode. A missing or mismatched data file starts the internal episode with sound effects. Power off before removing the card.
+
 ## Controls
 
-Hold the StickS3 in landscape orientation with the screen facing you. The startup bars should appear red, green and blue from left to right.
+Hold B at startup for settings. Tap B to switch between VOLUME and ROTATION, then A to select. A increases and B decreases by 5% or 90°. Hold B to save and exit. Rotation is manual.
 
 | Action | Input |
 | --- | --- |
@@ -57,10 +64,10 @@ Extract `freedoom1.wad` from [Freedoom 0.13.0](https://github.com/freedoom/freed
 
 ```sh
 arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=8M,PartitionScheme=default_8MB,USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi --build-path build StickS3Doom
-python pack.py freedoom1.wad build/StickS3Doom.ino.merged.bin
+python pack.py freedoom1.wad - build/StickS3Doom.ino.merged.bin
 ```
 
-Flash **StickS3-Freedoom.bin** using the [quick start](#quick-start). The intermediate `merged.bin` lacks game data. The packer checks the WAD checksum, keeps Episode 1, strips audio, demos and unused graphics, then compresses resources individually and verifies decompression.
+Flash **StickS3-Freedoom.bin** using the [quick start](#quick-start). The intermediate `merged.bin` lacks game data. The packer checks the bundled internal.dat against the original episode. Replace the dash with the extracted FREEDOOM directory to verify all four episodes and check the audio files. See [BUILD.md](BUILD.md) to regenerate data.
 
 ## About the port
 
@@ -74,3 +81,5 @@ The engine and port are distributed under [GPL v2](LICENSE). Include the corresp
 
 - [Freedoom license](Freedoom-LICENSE.txt) and [contributors](Freedoom-CREDITS.txt)
 - [M5Unified license](M5Unified-LICENSE.txt) and [M5GFX license](M5GFX-LICENSE.txt)
+
+- [TimGM6mb notices](TimGM-notices.txt) for the SoundFont used to render music from Freedoom MIDI tracks.

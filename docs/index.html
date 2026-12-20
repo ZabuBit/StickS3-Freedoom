@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freedoom on StickS3 — ZabuBit · v0.3.0</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="chip" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3v18l14-9z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M6 5h12l2 2 3 11-2 2-6-5H9l-6 5-2-2L4 7zM5 10h5M7.5 7.5v5M15 11h2m0-3h2"/></symbol>
+</defs></svg>
+<header><div class="wrap bar"><a class="logo" href="#top"><svg viewBox="0 0 36 30"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M6 0h3v3H6zm21 0h3v3h-3zM9 3h3v3h12V3h3v3h3v3h3v3h3v12h-4v-6h-3v6H7v-6H4v6H0V12h3V9h3V6h3zm0 9v5h5v-5zm13 0v5h5v-5zM7 24h5v3h4v3H7zm17 0h5v6h-9v-3h4z"/></svg>ZabuBit</a>
+<nav><a href="#top" class="active">Overview</a><a href="#controls">Controls</a><button data-show="guide">Map guide</button></nav>
+<a class="source" href="https://github.com/ZabuBit/StickS3-Freedoom">〈/〉 <span>Source code</span> ↗</a></div></header>
+<main id="top">
+<section class="hero"><canvas id="mars" aria-hidden="true"></canvas>
+<div class="wrap heroInside">
+<div class="intro">
+<div class="label"><i></i> ESP32-S3 &nbsp; / &nbsp; M5STACK STICKS3</div>
+<h1 aria-label="Freedoom"><canvas id="title" width="470" height="84"></canvas></h1>
+<h2>ON STICKS3</h2>
+<p>9 maps with sound effects, straight from flash.<br>Add a microSD card for 36 maps and music.</p>
+<div class="buttons"><a href="#install" class="primary"><svg><use href="#chip"/></svg>Install firmware</a><button class="secondary" data-show="video"><svg><use href="#play"/></svg>Watch demo</button></div>
+<div class="meta">v0.3.0 BETA <b>•</b> 8 MB <b>•</b> USB-C</div>
+</div>
+<div class="art"><div class="unit"><div class="device">
+<img class="photo" src="sticks3.webp" alt="M5Stack StickS3 K150">
+<img id="game" src="gameplay.png" width="240" height="135" alt="Freedoom running on the StickS3, captured from the gameplay demo">
+</div></div></div></div></section>
+<section class="wrap controls" id="controls">
+<div class="sectiontitle"><svg><use href="#pad"/></svg><h3>Controls</h3><hr><button data-show="help">Full guide &nbsp; ↗</button></div>
+<div class="row">
+<div><kbd>A</kbd><span>Fire<small>Press A</small></span></div>
+<div><kbd>B</kbd><span>Walk forward<small>Hold B</small></span></div>
+<div><kbd>B</kbd><span>Open / Use<small>Tap B</small></span></div>
+<div><kbd class="tilt">↔</kbd><span>Turn<small>Tilt left or right</small></span></div>
+<div><kbd>4×</kbd><span>Menu<small>Tap B four times</small></span></div>
+</div></section>
+<section class="wrap install" id="install">
+<div><div class="label">M5STACK STICKS3 K150</div><h3>Install v0.3.0 Beta</h3>
+<p>Use a USB data cable and desktop Chrome or Edge. Close serial monitors first. <strong>Back up your board.</strong> The full 8 MB image overwrites your app, partitions and settings. Keep USB connected until verification finishes.</p>
+<esp-web-install-button manifest="./manifest.json"><button slot="activate" class="primary">Connect StickS3</button><span slot="unsupported">Use desktop Chrome or Edge, or download the BIN below.</span><span slot="not-allowed">Open this installer over HTTPS.</span></esp-web-install-button>
+<p><a href="https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.3.0/StickS3-Freedoom.bin">Download BIN</a> · <a href="https://github.com/ZabuBit/StickS3-Freedoom#quick-start">Manual install</a> · <a href="https://github.com/ZabuBit/StickS3-Freedoom/releases">All versions</a></p></div>
+<div><div class="label">OPTIONAL / FAT32</div><h3>All four episodes</h3>
+<p>Extract the FREEDOOM folder to the root of your card. Connect the module with power off. Default pins are DO G8, CLK G1, DI G2 and CS G7. Tap A at startup and look for SD / 36 MAPS.</p>
+<a class="secondary" href="https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.3.0/StickS3-Freedoom-v0.3.0-microSD.zip">Download microSD pack</a>
+<p><a href="https://github.com/ZabuBit/StickS3-Freedoom#optional-microsd">Wiring and setup</a> · <a href="https://github.com/ZabuBit/StickS3-Freedoom/releases/tag/v0.3.0">Release notes</a></p></div></section></main>
+<footer class="wrap">ZabuBit &nbsp; / &nbsp; StickS3 Freedoom <a href="credits.txt">Photo credits</a></footer>
+<dialog><button class="close" aria-label="Close">×</button><div id="body"></div></dialog>
+<template id="video"><h3>Gameplay on StickS3 · v0.2.0</h3><video controls playsinline src="demo.mp4"></video></template>
+<template id="guide"><h3>E1M1 · Exit route</h3><p>Follow the cyan line. Face each numbered door or switch and tap B.</p><img src="route.png" alt="Route from start to exit"></template>
+<template id="help"><h3>How to play</h3><p>Hold the screen in landscape and tap A to start. Tilt to turn, hold B to walk and press A to fire. Face a door or switch and tap B once to use it.</p><p>Tap B four times quickly to open the menu. Tilt to move, tap A to select or B to go back. Hold B and press A in the menu to recenter.</p><p>Hold B at startup for volume and manual rotation. Tap B to toggle settings, then A to select. Adjust with A or B and hold B to save. Tap B on the home screen for Wi-Fi pin setup. Game saves are unavailable.</p><h3>E1M1 · Exit route</h3><img src="route.png" alt="First map route"></template>
+<script src="art.js"></script><script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js"></script></body></html>

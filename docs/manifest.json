@@ -1,0 +1,15 @@
+{
+  "name": "StickS3 Freedoom",
+  "version": "0.3.0",
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "StickS3-Freedoom.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
