@@ -1,5 +1,7 @@
 # StickS3 Freedoom
 
+To our knowledge, this is the world's first playable port of the DOOM engine for M5StickS3. It uses game data from Freedoom.
+
 Play all nine maps of **Freedoom: Phase 1, Episode 1** on the M5Stack StickS3. Tilt to turn, hold B to walk and press A to fire. The game fits in 8 MB of flash and runs without a microSD card or an external controller.
 
 [Install in browser](https://zabubit.github.io/StickS3-Freedoom/) · [microSD pack](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.3.0/StickS3-Freedoom-v0.3.0-microSD.zip) · [Quick start](#quick-start) · [Download firmware](https://github.com/ZabuBit/StickS3-Freedoom/releases/download/v0.3.0/StickS3-Freedoom.bin) · [Controls](#controls) · [E1M1 route](E1M1.png) · [Builds](https://github.com/ZabuBit/StickS3-Freedoom/actions/workflows/build.yml)
@@ -71,7 +73,7 @@ Flash **StickS3-Freedoom.bin** using the [quick start](#quick-start). The interm
 
 ## About the port
 
-To our knowledge, this is the first standalone Freedoom port for the M5Stack StickS3 with all nine maps of Episode 1. If you know of an earlier port, please [share a link](https://github.com/ZabuBit/StickS3-Freedoom/issues).
+If you know of an earlier port, please [share a link](https://github.com/ZabuBit/StickS3-Freedoom/issues).
 
 The port builds on [M5Doom](https://github.com/vs4vijay/M5Doom/tree/fc601639494e089702a1ada082eb51aaafc03722) and doomgeneric. The StickS3 version scales the 320 × 200 view to 240 × 135, uses the accelerometer and two buttons for input, allocates memory in PSRAM and decompresses resources from flash on demand. It skips the demo loop and starts on E1M1.
 
